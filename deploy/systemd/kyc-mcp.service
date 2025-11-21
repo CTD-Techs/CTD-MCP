@@ -1,0 +1,41 @@
+[Unit]
+Description=KYC MCP Server
+Documentation=https://github.com/your-org/kyc-mcp-server
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/kyc-mcp-server
+User=root
+Group=root
+
+# Environment
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+EnvironmentFile=/opt/kyc-mcp-server/.env
+
+# Start command
+ExecStart=/usr/local/bin/docker-compose -f /opt/kyc-mcp-server/docker-compose.yml up -d
+
+# Stop command
+ExecStop=/usr/local/bin/docker-compose -f /opt/kyc-mcp-server/docker-compose.yml down
+
+# Reload command
+ExecReload=/usr/local/bin/docker-compose -f /opt/kyc-mcp-server/docker-compose.yml restart
+
+# Restart policy
+Restart=on-failure
+RestartSec=10s
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=kyc-mcp-server
+
+[Install]
+WantedBy=multi-user.target

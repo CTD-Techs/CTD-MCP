@@ -1,0 +1,102 @@
+{
+  "name": "check_pan_aadhaar_link",
+  "version": "1.0.0",
+  "description": "Check if PAN and Aadhaar are linked. Returns link status with descriptive message.",
+  "category": "kyc",
+  "subcategory": "pan_aadhaar",
+  "api_endpoint": "/kyc/pan-aadhaar/status",
+  "http_method": "POST",
+  "authentication": {
+    "type": "jwt_and_api_key",
+    "headers": ["Authorization", "x-api-key"]
+  },
+  "rate_limit": {
+    "requests_per_minute": 60,
+    "requests_per_hour": 1000
+  },
+  "cache": {
+    "enabled": true,
+    "ttl_seconds": 7200,
+    "cache_key_fields": ["pan", "aadhaar_number"]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["pan", "aadhaar_number", "consent", "reason"],
+    "properties": {
+      "pan": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}P[A-Z][0-9]{4}[A-Z]$",
+        "description": "Individual PAN number (4th character must be 'P')",
+        "examples": ["XXXPX1234A"]
+      },
+      "aadhaar_number": {
+        "type": "string",
+        "pattern": "^[0-9]{12}$",
+        "description": "12-digit Aadhaar number",
+        "examples": ["123456789012"]
+      },
+      "consent": {
+        "type": "string",
+        "enum": ["Y", "y"],
+        "description": "User consent (must be 'Y' or 'y')"
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Reason for checking link status"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "linked": {
+        "type": "boolean",
+        "description": "Whether PAN and Aadhaar are linked"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["y", "n"],
+        "description": "Link status (y=linked, n=not linked)"
+      },
+      "message": {
+        "type": "string",
+        "description": "Descriptive message about link status"
+      },
+      "checked_at": {
+        "type": "integer",
+        "description": "Unix timestamp of check"
+      }
+    }
+  },
+  "error_mappings": [
+    {
+      "api_code": 422,
+      "api_message": "Individuals PAN is required",
+      "mcp_error": "INVALID_PAN_TYPE",
+      "user_message": "Only individual PAN cards can be linked with Aadhaar.",
+      "retryable": false
+    },
+    {
+      "api_code": 422,
+      "api_message": "Invalid parameter: Consent is required",
+      "mcp_error": "CONSENT_REQUIRED",
+      "user_message": "User consent is required for checking link status.",
+      "retryable": false
+    },
+    {
+      "api_code": 503,
+      "api_message": "Source Unavailable",
+      "mcp_error": "SERVICE_UNAVAILABLE",
+      "user_message": "The service is temporarily unavailable. Please try again later.",
+      "retryable": true
+    }
+  ],
+  "retry_strategy": {
+    "max_attempts": 3,
+    "backoff_multiplier": 2,
+    "retry_on_status_codes": [500, 502, 503, 504],
+    "timeout_seconds": 30
+  }
+}

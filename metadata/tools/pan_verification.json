@@ -1,0 +1,126 @@
+{
+  "name": "verify_pan",
+  "version": "1.0.0",
+  "description": "Verify PAN card details with name and date of birth matching. Returns validation status, category, and Aadhaar seeding status.",
+  "category": "kyc",
+  "subcategory": "pan",
+  "api_endpoint": "/kyc/pan/verify",
+  "http_method": "POST",
+  "authentication": {
+    "type": "jwt_and_api_key",
+    "headers": ["Authorization", "x-api-key"]
+  },
+  "rate_limit": {
+    "requests_per_minute": 60,
+    "requests_per_hour": 1000
+  },
+  "cache": {
+    "enabled": true,
+    "ttl_seconds": 3600,
+    "cache_key_fields": ["pan", "name_as_per_pan", "date_of_birth"]
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["pan", "name_as_per_pan", "date_of_birth", "consent", "reason"],
+    "properties": {
+      "pan": {
+        "type": "string",
+        "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]$",
+        "description": "10-character PAN number (5 letters, 4 digits, 1 letter)",
+        "examples": ["XXXPX1234A"]
+      },
+      "name_as_per_pan": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Full name as per PAN card"
+      },
+      "date_of_birth": {
+        "type": "string",
+        "pattern": "^\\d{2}/\\d{2}/\\d{4}$",
+        "description": "Date of birth in DD/MM/YYYY format",
+        "examples": ["15/08/1990"]
+      },
+      "consent": {
+        "type": "string",
+        "enum": ["Y", "y"],
+        "description": "User consent (must be 'Y' or 'y')"
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Reason for verification"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "pan": {
+        "type": "string",
+        "description": "Verified PAN number"
+      },
+      "category": {
+        "type": "string",
+        "enum": ["individual", "company", "trust", "association_of_persons", "body_of_individuals", "firm"],
+        "description": "PAN holder category"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["valid", "invalid"],
+        "description": "PAN validation status"
+      },
+      "remarks": {
+        "type": ["string", "null"],
+        "description": "Additional remarks"
+      },
+      "name_match": {
+        "type": "boolean",
+        "description": "Whether provided name matches PAN records"
+      },
+      "dob_match": {
+        "type": "boolean",
+        "description": "Whether provided DOB matches PAN records"
+      },
+      "aadhaar_seeding_status": {
+        "type": "string",
+        "enum": ["y", "n", "na"],
+        "description": "Aadhaar seeding status"
+      },
+      "verified_at": {
+        "type": "integer",
+        "description": "Unix timestamp of verification"
+      }
+    }
+  },
+  "error_mappings": [
+    {
+      "api_code": 422,
+      "api_message": "Invalid Pan pattern",
+      "mcp_error": "INVALID_INPUT",
+      "user_message": "The PAN format is invalid. Please provide a valid 10-character PAN.",
+      "retryable": false
+    },
+    {
+      "api_code": 422,
+      "api_message": "Invalid parameter: Consent is required",
+      "mcp_error": "CONSENT_REQUIRED",
+      "user_message": "User consent is required for PAN verification.",
+      "retryable": false
+    },
+    {
+      "api_code": 503,
+      "api_message": "Source Unavailable",
+      "mcp_error": "SERVICE_UNAVAILABLE",
+      "user_message": "The verification service is temporarily unavailable. Please try again later.",
+      "retryable": true
+    }
+  ],
+  "retry_strategy": {
+    "max_attempts": 3,
+    "backoff_multiplier": 2,
+    "retry_on_status_codes": [500, 502, 503, 504],
+    "timeout_seconds": 30
+  }
+}

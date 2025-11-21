@@ -1,0 +1,151 @@
+{
+  "pan_verification": {
+    "success_all_match": {
+      "code": "200",
+      "message": "Success",
+      "data": {
+        "pan": "ABCDE1234F",
+        "category": "individual",
+        "status": "valid",
+        "remarks": null,
+        "name_as_per_pan_match": true,
+        "date_of_birth_match": true,
+        "aadhaar_seeding_status": "y"
+      }
+    },
+    "success_name_mismatch": {
+      "code": "200",
+      "message": "Success",
+      "data": {
+        "pan": "XYZPQ5678R",
+        "category": "individual",
+        "status": "valid",
+        "remarks": null,
+        "name_as_per_pan_match": false,
+        "date_of_birth_match": true,
+        "aadhaar_seeding_status": "y"
+      }
+    },
+    "success_dob_mismatch": {
+      "code": "200",
+      "message": "Success",
+      "data": {
+        "pan": "LMNOP9012S",
+        "category": "individual",
+        "status": "valid",
+        "remarks": null,
+        "name_as_per_pan_match": true,
+        "date_of_birth_match": false,
+        "aadhaar_seeding_status": "n"
+      }
+    },
+    "success_deceased": {
+      "code": "200",
+      "message": "Success",
+      "data": {
+        "pan": "DEFGH3456K",
+        "category": "individual",
+        "status": "valid",
+        "remarks": "Holder is Deceased",
+        "name_as_per_pan_match": true,
+        "date_of_birth_match": true,
+        "aadhaar_seeding_status": "na"
+      }
+    },
+    "success_company": {
+      "code": "200",
+      "message": "Success",
+      "data": {
+        "pan": "ABCCC1234F",
+        "category": "company",
+        "status": "valid",
+        "remarks": null,
+        "name_as_per_pan_match": true,
+        "date_of_birth_match": false,
+        "aadhaar_seeding_status": "na"
+      }
+    },
+    "invalid_pan": {
+      "code": "422",
+      "message": "Validation Error",
+      "errors": [
+        {
+          "field": "pan",
+          "message": "Invalid PAN format"
+        }
+      ]
+    },
+    "service_unavailable": {
+      "code": "503",
+      "message": "Service Temporarily Unavailable",
+      "errors": []
+    },
+    "unauthorized": {
+      "code": "401",
+      "message": "Unauthorized - Invalid API key",
+      "errors": []
+    },
+    "rate_limit_exceeded": {
+      "code": "429",
+      "message": "Rate limit exceeded",
+      "errors": []
+    }
+  },
+  "pan_aadhaar_link": {
+    "linked": {
+      "code": "200",
+      "message": "Success",
+      "data": {
+        "aadhaar_seeding_status": "y",
+        "message": "PAN and Aadhaar are linked"
+      }
+    },
+    "not_linked": {
+      "code": "200",
+      "message": "Success",
+      "data": {
+        "aadhaar_seeding_status": "n",
+        "message": "PAN and Aadhaar are not linked"
+      }
+    },
+    "invalid_aadhaar": {
+      "code": "422",
+      "message": "Validation Error",
+      "errors": [
+        {
+          "field": "aadhaar_number",
+          "message": "Invalid Aadhaar number format"
+        }
+      ]
+    },
+    "invalid_pan": {
+      "code": "422",
+      "message": "Validation Error",
+      "errors": [
+        {
+          "field": "pan",
+          "message": "Only individual PAN cards are allowed"
+        }
+      ]
+    },
+    "service_unavailable": {
+      "code": "503",
+      "message": "Service Temporarily Unavailable",
+      "errors": []
+    }
+  },
+  "error_responses": {
+    "network_error": {
+      "error": "ConnectionError",
+      "message": "Failed to connect to API"
+    },
+    "timeout_error": {
+      "error": "TimeoutError",
+      "message": "Request timed out"
+    },
+    "json_decode_error": {
+      "error": "JSONDecodeError",
+      "message": "Invalid JSON response"
+    }
+  }
+}
